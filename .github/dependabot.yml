@@ -18,3 +18,15 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  # Actions used by .github/workflows (pinned by SHA; Dependabot updates the SHA and version comment).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
