@@ -1,0 +1,37 @@
+name: Terraform validate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "single-account-single-cluster-multi-env/**"
+      - ".github/workflows/terraform-validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - 10.networking
+          - 20.iam-roles-for-eks
+          - 30.eks/30.cluster
+          - 30.eks/35.addons
+          - 40.observability/40.aws-native-observability
+          - 40.observability/45.aws-oss-observability
+    defaults:
+      run:
+        working-directory: single-account-single-cluster-multi-env/${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
